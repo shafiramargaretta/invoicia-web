@@ -439,6 +439,8 @@ h1 {
   width: 100%;
   min-width: 0;
   font-size: 11px;
+  color: #333;
+  background-color: #fff;
   background: transparent;
 }
 

@@ -1,12 +1,3 @@
-type CustInvoiceProps = {
-  invoiceId: string;
-  custName: number;
-  custEmail: string;
-  issueDate: Date;
-  amount: number;
-  status: string;
-};
-
 type Invoice = {
   id: string;
   customer: string;
@@ -16,7 +7,18 @@ type Invoice = {
   status: "Paid" | "Pending" | "Overdue";
 };
 
-function InvoiceTable(props: CustInvoiceProps) {
+type InvoiceTableProps = {
+  invoices: Invoice[];
+};
+
+const formatIDR = (amount: number) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+
+function InvoiceTable(props: InvoiceTableProps) {
   return (
     <div className="table-wrapper">
       <table>
@@ -29,12 +31,14 @@ function InvoiceTable(props: CustInvoiceProps) {
             <th>STATUS</th>
           </tr>
         </thead>
+
         <tbody>
-          {filteredInvoices.map((invoice) => (
+          {props.invoices.map((invoice) => (
             <tr key={invoice.id}>
               <td>
                 <strong className="invoice-id">{invoice.id}</strong>
               </td>
+
               <td>
                 <div className="customer-cell">
                   <div className="customer-avatar">
@@ -46,10 +50,13 @@ function InvoiceTable(props: CustInvoiceProps) {
                   </div>
                 </div>
               </td>
+
               <td>{invoice.date}</td>
+
               <td>
                 <strong>{formatIDR(invoice.amount)}</strong>
               </td>
+
               <td>
                 <span className={`status ${invoice.status.toLowerCase()}`}>
                   <span className="status-dot" />
@@ -58,7 +65,8 @@ function InvoiceTable(props: CustInvoiceProps) {
               </td>
             </tr>
           ))}
-          {filteredInvoices.length === 0 && (
+
+          {props.invoices.length === 0 && (
             <tr>
               <td colSpan={5} className="empty-state">
                 No matching invoices found.
@@ -70,3 +78,5 @@ function InvoiceTable(props: CustInvoiceProps) {
     </div>
   );
 }
+
+export default InvoiceTable;

@@ -1,6 +1,12 @@
 import { useState } from "react";
 import "./App.css";
 import StatCard from "./components/StatCard";
+import InvoiceTable from "./components/InvoiceTable";
+import Sidebar from "./components/SideBar";
+import SearchBar from "./components/SearchBar";
+import CreateInvoiceModal from "./components/CreateInvoiceModal";
+import PageHeader from "./components/PageHeader";
+import Topbar from "./components/TopHeader";
 
 type Invoice = {
   id: string;
@@ -75,7 +81,7 @@ function App() {
       .includes(search.toLowerCase()),
   );
 
-  function createInvoice(event: React.FormEvent<HTMLFormElement>) {
+  function createInvoice(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const numericAmount = Number(amount);
@@ -118,79 +124,21 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">i.</div>
-          <span>invoicia</span>
-        </div>
-
-        <p className="nav-heading">WORKSPACE</p>
-
-        <nav>
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              className={`nav-item ${
-                activePage === item.label ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.label)}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              {item.label}
-              {item.label === "Invoices" && (
-                <span className="nav-count">{invoices.length}</span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="plan-card">
-            <div className="plan-dot" />
-            <strong>Portfolio edition</strong>
-            <p>Your invoicing workspace</p>
-          </div>
-          <div className="profile">
-            <div className="avatar">S</div>
-            <div>
-              <strong>Your Workspace</strong>
-              <p>Administrator</p>
-            </div>
-          </div>
-        </div>
-      </aside>
+      <Sidebar
+        navItems={navItems}
+        activePage={activePage}
+        onPageChange={setActivePage}
+        invoiceCount={invoices.length}
+      />
 
       <main className="main-content">
-        <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <span>/</span> <strong>{activePage}</strong>
-          </div>
-          <div className="topbar-right">
-            <span className="today">October 2026</span>
-            <div className="avatar small">S</div>
-          </div>
-        </header>
+        <Topbar activePage={activePage} />
 
         <section className="page-content">
-          <div className="page-title-row">
-            <div>
-              <p className="eyebrow">YOUR BUSINESS AT A GLANCE</p>
-              <h1>
-                {activePage === "Dashboard" ? "Good morning." : activePage}
-              </h1>
-              <p className="subtitle">
-                {activePage === "Dashboard"
-                  ? "Here's what's happening with your invoices."
-                  : `Manage your ${activePage.toLowerCase()} in one place.`}
-              </p>
-            </div>
-            <button
-              className="primary-button"
-              onClick={() => setShowForm(true)}
-            >
-              <span>＋</span> Create invoice
-            </button>
-          </div>
+          <PageHeader
+            activePage={activePage}
+            onCreateInvoice={() => setShowForm(true)}
+          />
 
           {activePage === "Dashboard" || activePage === "Invoices" ? (
             <>
@@ -245,70 +193,14 @@ function App() {
                 <div className="table-toolbar">
                   <div className="search-box">
                     <span>⌕</span>
-                    <input
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                      placeholder="Search invoices..."
-                      aria-label="Search invoices"
-                    />
+                    <SearchBar search={search} onSearchChange={setSearch} />
                   </div>
                   <span className="result-count">
                     {filteredInvoices.length} records
                   </span>
                 </div>
 
-                <div className="table-wrapper">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>INVOICE</th>
-                        <th>CUSTOMER</th>
-                        <th>ISSUE DATE</th>
-                        <th>AMOUNT</th>
-                        <th>STATUS</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredInvoices.map((invoice) => (
-                        <tr key={invoice.id}>
-                          <td>
-                            <strong className="invoice-id">{invoice.id}</strong>
-                          </td>
-                          <td>
-                            <div className="customer-cell">
-                              <div className="customer-avatar">
-                                {invoice.customer.charAt(0)}
-                              </div>
-                              <div>
-                                <strong>{invoice.customer}</strong>
-                                <p>{invoice.email}</p>
-                              </div>
-                            </div>
-                          </td>
-                          <td>{invoice.date}</td>
-                          <td>
-                            <strong>{formatIDR(invoice.amount)}</strong>
-                          </td>
-                          <td>
-                            <span
-                              className={`status ${invoice.status.toLowerCase()}`}
-                            >
-                              <span className="status-dot" />
-                              {invoice.status}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                      {filteredInvoices.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="empty-state">
-                            No matching invoices found.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                <InvoiceTable invoices={filteredInvoices} />
                 <div className="panel-footer">
                   Sample data for development · Not connected to a database
                 </div>
@@ -334,73 +226,14 @@ function App() {
       </main>
 
       {showForm && (
-        <div className="modal-backdrop" onClick={() => setShowForm(false)}>
-          <section
-            className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="modal-heading">
-              <div>
-                <p className="eyebrow">NEW DOCUMENT</p>
-                <h2 id="modal-title">Create invoice</h2>
-              </div>
-              <button
-                className="close-button"
-                onClick={() => setShowForm(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-
-            <p className="modal-description">
-              Create a sample invoice to test the dashboard.
-            </p>
-
-            <form onSubmit={createInvoice}>
-              <label htmlFor="customer">Customer name</label>
-              <input
-                id="customer"
-                value={customer}
-                onChange={(event) => setCustomer(event.target.value)}
-                placeholder="e.g. Acme Studio"
-                required
-              />
-
-              <label htmlFor="amount">Total amount (IDR)</label>
-              <input
-                id="amount"
-                type="number"
-                min="1"
-                step="1"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                placeholder="e.g. 2500000"
-                required
-              />
-
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowForm(false)}
-                >
-                  Cancel
-                </button>
-                <button className="primary-button" type="submit">
-                  Create sample invoice
-                </button>
-              </div>
-            </form>
-            <p className="demo-note">
-              Demo only: invoices are stored in browser memory and will reset
-              when the page is refreshed.
-            </p>
-          </section>
-        </div>
+        <CreateInvoiceModal
+          onClose={() => setShowForm(false)}
+          onSubmit={createInvoice}
+          customer={customer}
+          onCustomerChange={setCustomer}
+          amount={amount}
+          onAmountChange={setAmount}
+        />
       )}
     </div>
   );
