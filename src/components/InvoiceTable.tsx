@@ -1,22 +1,9 @@
-type Invoice = {
-  id: string;
-  customer: string;
-  email: string;
-  date: string;
-  amount: number;
-  status: "Paid" | "Pending" | "Overdue";
-};
+import { formatIDR } from "../utils/formatIDR";
+import type { Invoice } from "../types/invoice";
 
 type InvoiceTableProps = {
   invoices: Invoice[];
 };
-
-const formatIDR = (amount: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
 
 function InvoiceTable(props: InvoiceTableProps) {
   return (

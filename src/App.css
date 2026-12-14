@@ -359,6 +359,7 @@ h1 {
 }
 
 .stat-card h2 {
+  color: #414054;
   font-family: "Manrope", sans-serif;
   letter-spacing: -1px;
   font-size: clamp(18px, 2vw, 24px);
@@ -368,7 +369,7 @@ h1 {
 
 .stat-foot {
   font-size: 10px;
-  color: #9b9bad;
+  color: #121214;
   margin: 0;
 }
 
@@ -390,6 +391,7 @@ h1 {
 
 .panel-header h2,
 .placeholder-panel h2 {
+  color: #414054;
   font:
     700 16px "Manrope",
     sans-serif;

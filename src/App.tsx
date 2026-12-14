@@ -7,60 +7,12 @@ import SearchBar from "./components/SearchBar";
 import CreateInvoiceModal from "./components/CreateInvoiceModal";
 import PageHeader from "./components/PageHeader";
 import Topbar from "./components/TopHeader";
-
-type Invoice = {
-  id: string;
-  customer: string;
-  email: string;
-  date: string;
-  amount: number;
-  status: "Paid" | "Pending" | "Overdue";
-};
-
-const initialInvoices: Invoice[] = [
-  {
-    id: "INV-2026-001",
-    customer: "Acme Studio",
-    email: "hello@acme.example",
-    date: "Oct 12, 2026",
-    amount: 4500000,
-    status: "Paid",
-  },
-  {
-    id: "INV-2026-002",
-    customer: "Northstar Co.",
-    email: "finance@northstar.example",
-    date: "Oct 10, 2026",
-    amount: 2750000,
-    status: "Pending",
-  },
-  {
-    id: "INV-2026-003",
-    customer: "Studio Forma",
-    email: "admin@forma.example",
-    date: "Oct 05, 2026",
-    amount: 1800000,
-    status: "Overdue",
-  },
-  {
-    id: "INV-2026-004",
-    customer: "Mono Creative",
-    email: "accounts@mono.example",
-    date: "Oct 02, 2026",
-    amount: 3200000,
-    status: "Paid",
-  },
-];
-
-const formatIDR = (amount: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
+import { formatIDR } from "./utils/formatIDR";
+import type { Invoice } from "./types/invoice";
+import { useInvoices } from "./hooks/useInvoices";
 
 function App() {
-  const [invoices, setInvoices] = useState(initialInvoices);
+  const { invoices, setInvoices } = useInvoices();
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
