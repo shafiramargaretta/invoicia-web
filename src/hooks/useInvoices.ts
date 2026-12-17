@@ -39,8 +39,88 @@ const initialInvoices: Invoice[] = [
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
 
+  function addInvoice(customer: string, amount: string) {
+    const numericAmount = Number(amount);
+
+    if (
+      !customer.trim() ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount <= 0
+    ) {
+      return false;
+    }
+    const invoiceNumbers = invoices.map((invoice) => {
+      return Number(invoice.id.split("-")[2]);
+    });
+    const highestNumber = Math.max(0, ...invoiceNumbers);
+
+    const invoice: Invoice = {
+      id: `INV-2026-${String(highestNumber + 1).padStart(3, "0")}`,
+      customer: customer.trim(),
+      email: "Not provided",
+      date: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric",
+      }),
+      amount: numericAmount,
+      status: "Pending",
+    };
+
+    setInvoices((current) => [invoice, ...current]);
+
+    return true;
+  }
+
+  function deleteInvoice(id: string) {
+    setInvoices((current) => current.filter((invoice) => invoice.id !== id));
+  }
+
+  function updateInvoice(id: string, customer: string, amount: string) {
+    const numericAmount = Number(amount);
+
+    if (
+      !customer.trim() ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount <= 0
+    ) {
+      return false;
+    }
+
+    setInvoices((current) =>
+      current.map((invoice) =>
+        invoice.id === id
+          ? {
+              ...invoice,
+              customer: customer.trim(),
+              amount: numericAmount,
+            }
+          : invoice,
+      ),
+    );
+
+    return true;
+  }
+
+  function markAsPaid(id: string) {
+    setInvoices((current) => {
+      return current.map((invoice) => {
+        if (invoice.id === id) {
+          return {
+            ...invoice,
+            status: "Paid",
+          };
+        }
+        return invoice;
+      });
+    });
+  }
+
   return {
     invoices,
-    setInvoices,
+    addInvoice,
+    deleteInvoice,
+    updateInvoice,
+    markAsPaid,
   };
 }

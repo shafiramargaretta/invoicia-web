@@ -255,11 +255,13 @@ p {
 
 h1,
 .modal h2 {
+  color: #414054;
   font-family: "Manrope", sans-serif;
   letter-spacing: -1.2px;
 }
 
 h1 {
+  color: #414054;
   font-size: clamp(25px, 3vw, 32px);
   margin-bottom: 8px;
 }

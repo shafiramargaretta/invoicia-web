@@ -5,6 +5,8 @@ type CreateInvoiceModalProps = {
   onCustomerChange: (value: string) => void;
   amount: string;
   onAmountChange: (value: string) => void;
+  mode: "create" | "edit";
+  onSubmitLabel: string;
 };
 
 function CreateInvoiceModal(props: CreateInvoiceModalProps) {
@@ -20,7 +22,9 @@ function CreateInvoiceModal(props: CreateInvoiceModalProps) {
         <div className="modal-heading">
           <div>
             <p className="eyebrow">NEW DOCUMENT</p>
-            <h2 id="modal-title">Create invoice</h2>
+            <h2 id="modal-title">
+              {props.mode === "create" ? "Create invoice" : "Edit invoice"}
+            </h2>
           </div>
 
           <button
@@ -33,7 +37,9 @@ function CreateInvoiceModal(props: CreateInvoiceModalProps) {
         </div>
 
         <p className="modal-description">
-          Create a sample invoice to test the dashboard.
+          {props.mode === "create"
+            ? "Create a sample invoice to test the dashboard."
+            : "Update the details of this invoice."}
         </p>
 
         <form onSubmit={props.onSubmit}>
@@ -68,7 +74,7 @@ function CreateInvoiceModal(props: CreateInvoiceModalProps) {
             </button>
 
             <button className="primary-button" type="submit">
-              Create sample invoice
+              {props.onSubmitLabel}
             </button>
           </div>
         </form>

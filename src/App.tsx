@@ -8,16 +8,18 @@ import CreateInvoiceModal from "./components/CreateInvoiceModal";
 import PageHeader from "./components/PageHeader";
 import Topbar from "./components/TopHeader";
 import { formatIDR } from "./utils/formatIDR";
-import type { Invoice } from "./types/invoice";
 import { useInvoices } from "./hooks/useInvoices";
 
 function App() {
-  const { invoices, setInvoices } = useInvoices();
+  const { invoices, addInvoice, deleteInvoice, updateInvoice, markAsPaid } =
+    useInvoices();
+
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [customer, setCustomer] = useState("");
   const [amount, setAmount] = useState("");
+  const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
 
   const paid = invoices
     .filter((invoice) => invoice.status === "Paid")
@@ -36,32 +38,17 @@ function App() {
   function createInvoice(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const numericAmount = Number(amount);
+    const success = editingInvoiceId
+      ? updateInvoice(editingInvoiceId, customer, amount)
+      : addInvoice(customer, amount);
 
-    if (
-      !customer.trim() ||
-      !Number.isFinite(numericAmount) ||
-      numericAmount <= 0
-    ) {
+    if (!success) {
       return;
     }
 
-    const invoice: Invoice = {
-      id: `INV-2026-${String(invoices.length + 1).padStart(3, "0")}`,
-      customer: customer.trim(),
-      email: "Not provided",
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-      }),
-      amount: numericAmount,
-      status: "Pending",
-    };
-
-    setInvoices((current) => [invoice, ...current]);
     setCustomer("");
     setAmount("");
+    setEditingInvoiceId(null);
     setShowForm(false);
     setActivePage("Invoices");
   }
@@ -89,7 +76,12 @@ function App() {
         <section className="page-content">
           <PageHeader
             activePage={activePage}
-            onCreateInvoice={() => setShowForm(true)}
+            onCreateInvoice={() => {
+              setEditingInvoiceId(null);
+              setCustomer("");
+              setAmount("");
+              setShowForm(true);
+            }}
           />
 
           {activePage === "Dashboard" || activePage === "Invoices" ? (
@@ -152,7 +144,21 @@ function App() {
                   </span>
                 </div>
 
-                <InvoiceTable invoices={filteredInvoices} />
+                <InvoiceTable
+                  invoices={filteredInvoices}
+                  onDelete={deleteInvoice}
+                  onMarkAsPaid={markAsPaid}
+                  onEdit={(id) => {
+                    const invoice = invoices.find((item) => item.id === id);
+
+                    if (!invoice) return;
+
+                    setCustomer(invoice.customer);
+                    setAmount(String(invoice.amount));
+                    setEditingInvoiceId(id);
+                    setShowForm(true);
+                  }}
+                />
                 <div className="panel-footer">
                   Sample data for development · Not connected to a database
                 </div>
@@ -185,6 +191,10 @@ function App() {
           onCustomerChange={setCustomer}
           amount={amount}
           onAmountChange={setAmount}
+          mode={editingInvoiceId ? "edit" : "create"}
+          onSubmitLabel={
+            editingInvoiceId ? "Save changes" : "Create sample invoice"
+          }
         />
       )}
     </div>
